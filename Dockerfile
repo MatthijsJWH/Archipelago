@@ -33,6 +33,9 @@ RUN apt-get update && \
     libc6-dev \
     libtk8.6=8.6.13-2 \
     g++=4:12.2.0-3 \
+    pkg-config \
+    libcairo2 \
+    libcairo2-dev \
     curl && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
@@ -60,6 +63,10 @@ COPY --from=cython-builder /build/*.so ./
 # actually running.
 COPY deploy /deploy
 
+# Install core requirements explicitly: ModuleUpdate ignores pip failures, which
+# would produce an image that builds but can't start.
+RUN pip install --no-cache-dir -r requirements.txt
+
 # Run ModuleUpdate
 RUN python ModuleUpdate.py -y
 
@@ -68,6 +75,8 @@ RUN apt-get purge -y \
     git \
     gcc \
     libc6-dev \
+    pkg-config \
+    libcairo2-dev \
     g++ && \
     apt-get autoremove -y
 
